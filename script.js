@@ -561,17 +561,32 @@ function clearSignature() {
   if (sigCtx) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
 }
 
+function getLogoDataUrl() {
+  const imgEl = document.querySelector("#logoContainer img");
+  if (!imgEl || !imgEl.complete || !imgEl.naturalWidth) return "logo-yayasan.png";
+  try {
+    const c = document.createElement("canvas");
+    c.width = imgEl.naturalWidth;
+    c.height = imgEl.naturalHeight;
+    c.getContext("2d").drawImage(imgEl, 0, 0);
+    return c.toDataURL("image/png");
+  } catch (e) {
+    return "logo-yayasan.png";
+  }
+}
+
 function buildSuratHTML() {
   const nomor = document.getElementById("suratNomor").value;
   const penerima = document.getElementById("suratPenerima").value;
   const perihal = document.getElementById("suratPerihal").value;
   const isi = document.getElementById("suratIsi").value.replace(/\n/g, "<br>");
+  const logoSrc = getLogoDataUrl();
   const ttdImg = sigCanvas.toDataURL("image/png");
   const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
   return `
     <div style="border-bottom:3px double #000; padding-bottom:14px; margin-bottom:20px; display:flex; align-items:center; gap:18px;">
-      <img src="logo-yayasan.png" alt="logo-yayasan.png" style="width:96px; height:96px; object-fit:contain;">
+      <img src="${logoSrc}" alt="Logo Yayasan" style="width:96px; height:96px; object-fit:contain;">
       <div style="flex:1; text-align:center;">
         <h2 style="margin:0; font-size:20px; letter-spacing:1px; color:#065f46;">YAYASAN MASJID NUR INSAN WACHID</h2>
         <p style="margin:4px 0 0; font-size:12px;">Portal Resmi & Tata Kelola Amanah Terstandarisasi ISO • Email: yayasan.nurinsanwachid@gmail.com</p>
@@ -587,7 +602,7 @@ function buildSuratHTML() {
     <div style="font-size:14px; text-align:justify; margin-bottom:20px; line-height:1.7;">${isi}</div>
     <p style="font-size:14px; margin-bottom:24px;">Demikian surat ini kami sampaikan. Atas perhatian dan kerjasamanya kami ucapkan terima kasih.<br><em>Wassalamu'alaikum Warahmatullahi Wabarakatuh.</em></p>
     <div style="width:240px; margin-left:auto; text-align:center; font-size:14px;">
-      <p>Pengurus Yayasan Nur Insan Wachid</p>
+      <p>Pengurus Yayasan Masjid Nur Insan Wachid</p>
       <img src="${ttdImg}" style="height:70px; margin:6px 0;" alt="TTD Digital"/>
       <p><strong><u>Ketua Umum Yayasan</u></strong></p>
     </div>
