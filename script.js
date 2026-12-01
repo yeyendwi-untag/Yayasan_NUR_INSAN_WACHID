@@ -571,7 +571,7 @@ function buildSuratHTML() {
 
   return `
     <div style="border-bottom:3px double #000; padding-bottom:14px; margin-bottom:20px; display:flex; align-items:center; gap:18px;">
-      <img src="logo-yayasan.png" alt="Logo Yayasan" style="width:96px; height:96px; object-fit:contain;">
+      <img src="logo-yayasan.png" alt="logo-yayasan.png" style="width:96px; height:96px; object-fit:contain;">
       <div style="flex:1; text-align:center;">
         <h2 style="margin:0; font-size:20px; letter-spacing:1px; color:#065f46;">YAYASAN MASJID NUR INSAN WACHID</h2>
         <p style="margin:4px 0 0; font-size:12px;">Portal Resmi & Tata Kelola Amanah Terstandarisasi ISO • Email: yayasan.nurinsanwachid@gmail.com</p>
