@@ -3,9 +3,9 @@
 // ============================================================================
 const CONFIG = {
   // Ganti URL ini dengan URL Web App Google Apps Script setelah deploy Code.gs
-  APPS_SCRIPT_URL: "https://script.google.com/a/macros/untag-sby.ac.id/s/AKfycbwgH3RU4brfNIRVgoi22jwdBpim5o2YFr6uXgKLf6A2FTKX9Ihv4_lSbnJiePj_IGHB/exec",
-  DRIVE_FOLDER_ID: "1oI0oVRJ7dDAwTzy_EGt-QrGOhKcQQ-LC",
-  DRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1oI0oVRJ7dDAwTzy_EGt-QrGOhKcQQ-LC?usp=drive_link",
+  APPS_SCRIPT_URL: "https://script.google.com/a/macros/untag-sby.ac.id/s/AKfycbwC7pU8zL4mjSaR1VW6S8_QkR6zyuHaSAdoF3wJKD_pY9h0SOPODYfidCYFxcs_sg8h/exec",
+  DRIVE_FOLDER_ID: "1-TnZCTuqRDEjYM4bYqZ4qzIaBhG6DY1u",
+  DRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1-TnZCTuqRDEjYM4bYqZ4qzIaBhG6DY1u?usp=drive_link",
   ADMIN_EMAIL: "yayasan.nurinsanwachid@gmail.com",
   // Hash SHA-256 untuk verifikasi sisi klien (ditambah validasi server Apps Script)
   ADMIN_PASS_PLAIN: "yeyenmbambung17",
