@@ -486,9 +486,10 @@ async function buildSuratHTML(draftObj, includeStampAndSign = false, signatureDa
     <div style="font-size:14px; text-align:justify; margin-bottom:20px; line-height:1.7;">${isiFormatted}</div>
     <p style="font-size:14px; margin-bottom:24px;">Demikian surat ini kami sampaikan. Atas perhatian dan kerjasamanya kami ucapkan terima kasih.<br><em>Wassalamu'alaikum Warahmatullahi Wabarakatuh.</em></p>
     <div style="width:260px; margin-left:auto; text-align:center; font-size:14px;">
-      <p style="margin-bottom:2px;">Pengurus Yayasan Masjid Nur Insan Wachid</p>
+      <p style="margin-bottom:2px;">Pengurus </p>
+      <p style="margin-bottom:2px;">Yayasan Masjid Nur Insan Wachid</p>
       ${ttdBlock}
-      <p style="margin-top:2px;"><strong><u>Ketua Umum Yayasan</u></strong></p>
+      <p style="margin-top:2px;"><strong><u>Muhammad Hadi Fauzi. SE.</u></strong></p>
     </div>
   `;
 }
