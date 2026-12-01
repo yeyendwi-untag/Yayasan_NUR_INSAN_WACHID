@@ -473,7 +473,7 @@ async function buildSuratHTML(draftObj, includeStampAndSign = false, signatureDa
       <div style="flex:1; text-align:center;">
         <h2 style="margin:0; font-size:20px; letter-spacing:1px; color:#065f46;">YAYASAN MASJID NUR INSAN WACHID</h2>
         <p style="margin:4px 0 0; font-size:12px;">Portal Resmi & Tata Kelola Amanah Terstandarisasi ISO • Sekretariat: yayasan.nurinsanwachid@gmail.com</p>
-        <p style="margin:4px 0 0; font-size:12px;">JL.MEDAYU UTARA D6 NO 22</p>
+        <p style="margin:4px 0 0; font-size:12px;">JL.MEDAYU UTARA XXX D6 NO 22</p>
       </div>
     </div>
     <table style="width:100%; margin-bottom:18px; font-size:14px;">
