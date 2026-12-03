@@ -4,7 +4,7 @@
 // Anti-Duplikat, Revisi 2 Arah Ketua-Sekretaris, & Google Sheets 4 Tab
 // ============================================================================
 const CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwPLMC_gMsWdRK56pkg80Hrr7HKFYW9LoSKpfvosVmJpDNRmLroTGXz8WgBLWtyK7XFaA/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxx0O7wkf2PhF0he39lBFkFG8SCsBDj1mECsShMZF4Nf4C3rcnUbS7bYLfF46IDh1E0/exec",
   DRIVE_FOLDER_ID: "1-TnZCTuqRDEjYM4bYqZ4qzIaBhG6DY1u",
   DRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1-TnZCTuqRDEjYM4bYqZ4qzIaBhG6DY1u?usp=drive_link",
   ADMIN_EMAIL: "yeyendwi@untag-sby.ac.id",
