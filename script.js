@@ -1,13 +1,13 @@
 // ============================================================================
-// PORTAL YAYASAN MASJID NUR INSAN WACHID (V4 — ENTERPRISE GOVERNANCE)
+// PORTAL YAYASAN MASJID NUR INSAN WACHID (V4.1 — ENTERPRISE GOVERNANCE)
 // Fitur: Kop Surat JPG Auto-Fit PDF, Margin Proporsional A4/F4, Auto-Number
 // Anti-Duplikat, Revisi 2 Arah Ketua-Sekretaris, & Google Sheets 4 Tab
 // ============================================================================
 const CONFIG = {
-  // Ganti URL ini dengan URL Web App Google Apps Script setelah deploy Code.gs V4
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxx0O7wkf2PhF0he39lBFkFG8SCsBDj1mECsShMZF4Nf4C3rcnUbS7bYLfF46IDh1E0/exec",
-  DRIVE_FOLDER_ID: "1-TnZCTuqRDEjYM4bYqZ4qzIaBhG6DY1u",
-  DRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1-TnZCTuqRDEjYM4bYqZ4qzIaBhG6DY1u?usp=drive_link",
+  // Pastikan URL ini sesuai dengan URL Web App Google Apps Script terbaru
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwPLMC_gMsWdRK56pkg80Hrr7HKFYW9LoSKpfvosVmJpDNRmLroTGXz8WgBLWtyK7XFaA/exec",
+  DRIVE_FOLDER_ID: "1oI0oVRJ7dDAwTzy_EGt-QrGOhKcQQ-LC",
+  DRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1oI0oVRJ7dDAwTzy_EGt-QrGOhKcQQ-LC",
   ADMIN_EMAIL: "yeyendwi@untag-sby.ac.id",
   ADMIN_PASS_HASH: "6148d88c0bfb6c84d9afce9c69e91644476c74327450a14e37c6374c31a676e0",
   KETUA_EMAIL: "laskar.rocknroll@gmail.com",
@@ -44,10 +44,12 @@ const defaultData = {
     { id: 2, tanggal: "2026-03-30", kategori: "Bukti LPJ Keuangan", judul: "LPJ_Keuangan_Triwulan_1_2026_ISAK35.pdf", format: "PDF", ukuran: "18.5 MB", driveUrl: CONFIG.DRIVE_FOLDER_URL }
   ],
   suratRecords: [],
+  approvedSurat: [],
   sheetsUrl: CONFIG.DRIVE_FOLDER_URL
 };
 
 let appData = JSON.parse(localStorage.getItem("ynw_portal_data_v4")) || defaultData;
+if (!Array.isArray(appData.approvedSurat)) appData.approvedSurat = [];
 
 async function persistData(syncToCloud = true) {
   localStorage.setItem("ynw_portal_data_v4", JSON.stringify(appData));
@@ -92,10 +94,30 @@ async function loadFromCloudDatabase() {
         if (Array.isArray(db.rab) && db.rab.length > 0) appData.rab = db.rab;
         if (Array.isArray(db.arsip) && db.arsip.length > 0) appData.arsip = db.arsip;
         if (Array.isArray(db.suratRecords)) appData.suratRecords = db.suratRecords;
-        localStorage.setItem("ynw_portal_data_v4", JSON.stringify(appData));
-        renderAll();
-        if (isAdmin) generateNextSuratNumber(false);
       }
+
+      // Sinkronkan langsung daftar surat sah dari Tab 1_Surat_Keluar_Sah Google Sheets
+      const sheetApproved = Array.isArray(data.approvedSurat)
+        ? data.approvedSurat
+        : (data.database && Array.isArray(data.database.approvedSurat) ? data.database.approvedSurat : []);
+
+      appData.approvedSurat = sheetApproved;
+
+      // Perbarui status suratRecords lokal jika nomornya sudah sah di Sheets
+      sheetApproved.forEach(sa => {
+        const match = (appData.suratRecords || []).find(
+          r => String(r.nomor || "").trim().toLowerCase() === String(sa.nomor || "").trim().toLowerCase()
+        );
+        if (match) {
+          match.status = "Disetujui & Terkirim";
+          match.approvedDate = sa.tanggalSah;
+          match.pdfUrl = sa.fileUrl;
+        }
+      });
+
+      localStorage.setItem("ynw_portal_data_v4", JSON.stringify(appData));
+      renderAll();
+      if (isAdmin) generateNextSuratNumber(false);
     }
   } catch (e) {}
 }
@@ -180,6 +202,7 @@ async function handleLogin(e) {
     updateAuthUI();
     generateNextSuratNumber(false);
     updateEditorPaperScale();
+    loadFromCloudDatabase();
     showAlert("Otorisasi berhasil. Selamat datang Admin (yeyendwi@untag-sby.ac.id).");
   } else {
     errEl.textContent = "Username atau Password Admin tidak valid!";
@@ -410,6 +433,20 @@ function toRomanMonth(m) {
   return romans[m] || "XII";
 }
 
+function getAllUsedNomorList() {
+  const fromDrafts = (appData.suratRecords || []).map(r => ({
+    id: r.id,
+    nomor: String(r.nomor || "").trim(),
+    status: r.status || "Terdaftar"
+  }));
+  const fromSheets = (appData.approvedSurat || []).map(sa => ({
+    id: "SHEET-" + sa.nomor,
+    nomor: String(sa.nomor || "").trim(),
+    status: sa.status || "SAH TTD & STEMPEL"
+  }));
+  return [...fromSheets, ...fromDrafts];
+}
+
 function generateNextSuratNumber(forceOverwrite = false) {
   const editingId = document.getElementById("editingDraftId")?.value;
   if (editingId && !forceOverwrite) return;
@@ -420,7 +457,7 @@ function generateNextSuratNumber(forceOverwrite = false) {
   const year = now.getFullYear();
 
   let maxSeq = 0;
-  (appData.suratRecords || []).forEach(rec => {
+  getAllUsedNomorList().forEach(rec => {
     const match = String(rec.nomor || "").match(/^(\d{3})\//);
     if (match) {
       const num = parseInt(match[1], 10);
@@ -452,8 +489,8 @@ function validateNomorUniqueness() {
     return false;
   }
 
-  const duplicate = (appData.suratRecords || []).find(
-    r => String(r.nomor || "").trim().toLowerCase() === val && r.id !== editingId
+  const duplicate = getAllUsedNomorList().find(
+    r => r.nomor.toLowerCase() === val && r.id !== editingId
   );
 
   if (duplicate) {
@@ -625,7 +662,7 @@ async function handleRequestKetuaApproval(e) {
     showAlert(`Permohonan TTD surat ${draft.nomor} (${recipients.length} penerima) berhasil dikirim ke Ketua Umum (${CONFIG.KETUA_EMAIL}).`);
     generateNextSuratNumber(false);
   } catch (err) {
-    showAlert("Draf tersimpan. Pastikan Code.gs V4 sudah di-deploy untuk mengirim email ke Ketua Umum.");
+    showAlert("Draf tersimpan. Pastikan Code.gs V4.1 sudah di-deploy untuk mengirim email ke Ketua Umum.");
   }
 }
 
@@ -633,9 +670,26 @@ function renderApprovedSuratOnly() {
   const container = document.getElementById("approvedSuratList");
   if (!container || !isAdmin) return;
 
-  const approved = (appData.suratRecords || [])
-    .filter(d => d.status === "Disetujui & Terkirim")
-    .slice(0, 4);
+  // Gabungkan sumber utama dari Google Sheets (1_Surat_Keluar_Sah) & fallback lokal
+  const fromSheet = (appData.approvedSurat || []).map(sa => ({
+    nomor: sa.nomor,
+    perihal: sa.perihal,
+    emailInfo: sa.emailPenerima || sa.penerima || "-",
+    approvedDate: sa.tanggalSah || "-",
+    pdfUrl: sa.fileUrl || CONFIG.DRIVE_FOLDER_URL
+  }));
+
+  const fromLocal = (appData.suratRecords || [])
+    .filter(d => d.status === "Disetujui & Terkirim" && !fromSheet.some(s => s.nomor === d.nomor))
+    .map(d => ({
+      nomor: d.nomor,
+      perihal: d.perihal,
+      emailInfo: (d.recipients || []).join(", "),
+      approvedDate: d.approvedDate || d.tanggal,
+      pdfUrl: d.pdfUrl || CONFIG.DRIVE_FOLDER_URL
+    }));
+
+  const approved = [...fromSheet, ...fromLocal].slice(0, 4);
 
   if (approved.length === 0) {
     container.innerHTML = `<p style="font-size:12.5px; color:#64748b;">Belum ada surat yang selesai ditandatangani Ketua Umum. Riwayat lengkap tercatat di Google Sheets Buku Agenda.</p>`;
@@ -644,11 +698,12 @@ function renderApprovedSuratOnly() {
 
   container.innerHTML = approved.map(d => `
     <div style="padding:10px 12px; border:1px solid #bbf7d0; background:#f0fdf4; border-radius:8px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div>
+      <div style="flex:1; min-width:220px;">
         <strong style="font-size:13px; color:#065f46;">${d.nomor} — ${d.perihal}</strong>
-        <div style="font-size:12px; color:#475569;">Terkirim ke ${d.recipients.length} email • Tgl Sah: ${d.approvedDate || d.tanggal}</div>
+        <div style="font-size:12px; color:#475569; word-break:break-all;">Email: ${d.emailInfo}</div>
+        <div style="font-size:11.5px; color:#64748b;">Tgl Sah: ${d.approvedDate}</div>
       </div>
-      <a href="${d.pdfUrl || CONFIG.DRIVE_FOLDER_URL}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Buka PDF Sah</a>
+      <a href="${d.pdfUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Buka PDF Sah</a>
     </div>`).join("");
 }
 
@@ -998,6 +1053,7 @@ async function submitKetuaApproval() {
 
     persistData(false);
     exitKetuaApprovalView();
+    loadFromCloudDatabase();
     showAlert(`Alhamdulillah! Surat ${draft.nomor} berhasil ditandatangani, distempel biru resmi, dicatat di Google Sheets, dan dikirim ke ${draft.recipients.length} alamat email tujuan.`);
   } catch (err) {
     alert("Gagal terhubung ke server pengiriman surat.");
