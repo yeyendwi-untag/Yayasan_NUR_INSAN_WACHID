@@ -1,11 +1,10 @@
 // ============================================================================
-// PORTAL YAYASAN MASJID NUR INSAN WACHID (V4.1 — ENTERPRISE GOVERNANCE)
+// PORTAL YAYASAN MASJID NUR INSAN WACHID (V4.2 — ENTERPRISE GOVERNANCE)
 // Fitur: Kop Surat JPG Auto-Fit PDF, Margin Proporsional A4/F4, Auto-Number
 // Anti-Duplikat, Revisi 2 Arah Ketua-Sekretaris, & Google Sheets 4 Tab
 // ============================================================================
 const CONFIG = {
-  // Pastikan URL ini sesuai dengan URL Web App Google Apps Script terbaru
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxx0O7wkf2PhF0he39lBFkFG8SCsBDj1mECsShMZF4Nf4C3rcnUbS7bYLfF46IDh1E0/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwPLMC_gMsWdRK56pkg80Hrr7HKFYW9LoSKpfvosVmJpDNRmLroTGXz8WgBLWtyK7XFaA/exec",
   DRIVE_FOLDER_ID: "1-TnZCTuqRDEjYM4bYqZ4qzIaBhG6DY1u",
   DRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1-TnZCTuqRDEjYM4bYqZ4qzIaBhG6DY1u?usp=drive_link",
   ADMIN_EMAIL: "yeyendwi@untag-sby.ac.id",
@@ -96,14 +95,25 @@ async function loadFromCloudDatabase() {
         if (Array.isArray(db.suratRecords)) appData.suratRecords = db.suratRecords;
       }
 
-      // Sinkronkan langsung daftar surat sah dari Tab 1_Surat_Keluar_Sah Google Sheets
+      // 1. Sinkronkan draf aktif & status revisi langsung dari folder Google Drive
+      if (Array.isArray(data.activeDrafts)) {
+        data.activeDrafts.forEach(cloudDraft => {
+          const idx = (appData.suratRecords || []).findIndex(r => r.id === cloudDraft.id);
+          if (idx > -1) {
+            appData.suratRecords[idx] = { ...appData.suratRecords[idx], ...cloudDraft };
+          } else {
+            appData.suratRecords.unshift(cloudDraft);
+          }
+        });
+      }
+
+      // 2. Sinkronkan langsung daftar surat sah dari Tab 1_Surat_Keluar_Sah Google Sheets
       const sheetApproved = Array.isArray(data.approvedSurat)
         ? data.approvedSurat
         : (data.database && Array.isArray(data.database.approvedSurat) ? data.database.approvedSurat : []);
 
       appData.approvedSurat = sheetApproved;
 
-      // Perbarui status suratRecords lokal jika nomornya sudah sah di Sheets
       sheetApproved.forEach(sa => {
         const match = (appData.suratRecords || []).find(
           r => String(r.nomor || "").trim().toLowerCase() === String(sa.nomor || "").trim().toLowerCase()
@@ -158,6 +168,7 @@ function initNavigation() {
       const target = btn.dataset.tab;
       if (target === "arsip" && !isAdmin) return;
       switchTab(target);
+      if (target === "arsip") loadFromCloudDatabase();
     });
   });
 }
@@ -564,7 +575,6 @@ async function buildSuratHTML(draftObj, includeStampAndSign = false, signatureDa
       @page { size: ${pageRule}; margin: 18mm 22mm 22mm 22mm; }
     </style>
     <div style="width:100%; font-family:'Times New Roman', Times, serif; color:#000000; box-sizing:border-box;">
-      <!-- KOP SURAT JPG AUTO-FIT LEBAR KERTAS -->
       <div style="width:100%; margin-bottom:18px;">
         <img src="${kopSrc}" alt="Kop Surat Yayasan Masjid Nur Insan Wachid" style="width:100%; max-width:100%; height:auto; display:block;">
       </div>
@@ -662,7 +672,7 @@ async function handleRequestKetuaApproval(e) {
     showAlert(`Permohonan TTD surat ${draft.nomor} (${recipients.length} penerima) berhasil dikirim ke Ketua Umum (${CONFIG.KETUA_EMAIL}).`);
     generateNextSuratNumber(false);
   } catch (err) {
-    showAlert("Draf tersimpan. Pastikan Code.gs V4.1 sudah di-deploy untuk mengirim email ke Ketua Umum.");
+    showAlert("Draf tersimpan. Pastikan Code.gs V4.2 sudah di-deploy untuk mengirim email ke Ketua Umum.");
   }
 }
 
@@ -670,7 +680,6 @@ function renderApprovedSuratOnly() {
   const container = document.getElementById("approvedSuratList");
   if (!container || !isAdmin) return;
 
-  // Gabungkan sumber utama dari Google Sheets (1_Surat_Keluar_Sah) & fallback lokal
   const fromSheet = (appData.approvedSurat || []).map(sa => ({
     nomor: sa.nomor,
     perihal: sa.perihal,
