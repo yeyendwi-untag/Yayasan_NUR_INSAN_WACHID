@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yayasan Masjid Nur Insan Wachid — Portal Transparansi & Manajemen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="nav-container">
+      <div class="brand">
+        <!-- LOGO WAJIB LEBIH BESAR DARI TEXT -->
+        <div class="brand-logo" id="logoContainer" title="Logo Resmi Yayasan Masjid Nur Insan Wachid">
+          <img src="logo-yayasan.png" alt="Logo Yayasan Masjid Nur Insan Wachid" class="logo-img">
+        </div>
+        <div class="brand-text">
+          <span class="brand-subtitle">PORTAL RESMI & TRANSPARANSI</span>
+          <h1 class="brand-title">YAYASAN MASJID NUR INSAN WACHID</h1>
+          <span class="brand-iso">ISAK 35 Nirlaba & ISO 9001:2015 Financial Governance</span>
+        </div>
+      </div>
+
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-tab="dashboard">Ringkasan</button>
+        <button class="nav-btn" data-tab="struktur">Struktur Organisasi</button>
+        <button class="nav-btn" data-tab="agenda">Agenda Bulanan</button>
+        <button class="nav-btn" data-tab="rab">RAB & LPJ (ISO)</button>
+        <button class="nav-btn admin-only hidden" data-tab="arsip">Ruang Admin: Arsip & Surat</button>
+      </nav>
+
+      <div class="auth-controls">
+        <span id="roleBadge" class="badge badge-public">Mode Publik (Baca)</span>
+        <button id="btnOpenLogin" class="btn btn-primary">Login Admin</button>
+        <button id="btnLogout" class="btn btn-danger hidden">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  
+  <!-- LAYAR KHUSUS OTORISASI KETUA UMUM (MUNCUL OTOMATIS SAAT BUKA LINK ?approve=ID) -->
+  <section id="ketuaStandaloneSection" class="main-wrapper hidden">
+    <div class="card" style="max-width:880px; margin:24px auto; border-top:5px solid #065f46;">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-admin">Otorisasi Resmi Ketua Umum Yayasan</span>
+          <h2 style="margin-top:6px; font-size:20px;">Lembar Pengesahan, Revisi & Tanda Tangan Digital</h2>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="exitKetuaApprovalView()">Ke Beranda Publik</button>
+      </div>
+      <div class="public-notice">
+        <strong>Yth. Ketua Umum Yayasan Masjid Nur Insan Wachid (laskar.rocknroll@gmail.com):</strong><br>
+        Silakan periksa draf surat di bawah ini. Jika sudah sesuai, bubuhkan tanda tangan digital Anda lalu klik <strong>Setujui, Tempel Stempel Biru & Kirim</strong>. Jika perlu perbaikan redaksi, tuliskan catatan revisi dan kembalikan ke Sekretaris.
+      </div>
+      <div id="ketuaStandalonePreview" class="surat-paper" style="margin-bottom:20px;"></div>
+
+      <div class="form-group">
+        <label>Goreskan Tanda Tangan Digital Ketua Umum (Otomatis Digabung dengan Stempel Biru Yayasan):</label>
+        <canvas id="signaturePad" class="sig-canvas" style="height:160px;"></canvas>
+        <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="clearSignature()">Ulangi Tanda Tangan</button>
+          <button type="button" class="btn btn-primary" id="btnSubmitKetua" onclick="submitKetuaApproval()">Setujui, Tempel Stempel Biru & Kirim ke Semua Tujuan</button>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; padding-top:16px; border-top:1px dashed #cbd5e1;">
+        <label style="font-size:13px; font-weight:700; color:#b91c1c; display:block; margin-bottom:6px;">Opsi Pengembalian / Revisi ke Sekretaris (Jika Ada Perbaikan):</label>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <input type="text" id="ketuaRevisionNote" class="form-control" style="flex:1; min-width:240px;" placeholder="Tuliskan catatan perbaikan untuk Sekretaris (misal: Ubah tanggal acara)...">
+          <button type="button" class="btn btn-danger" id="btnReturnRevision" onclick="returnDraftForRevision()">Kembalikan ke Sekretaris untuk Revisi</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="publicMainWrapper" class="main-wrapper">
+
+    <!-- ALERT / STATUS BAR -->
+    <div id="globalAlert" class="alert hidden"></div>
+
+    <!-- TAB 1: DASHBOARD RINGKASAN -->
+    <section id="tab-dashboard" class="tab-section active">
+      <div class="hero-card">
+        <div class="hero-info">
+          <span class="iso-pill">Standar Akuntansi Nirlaba ISAK 35 & ISO 9001:2015</span>
+          <h2>Transparansi Amanah & Akuntabilitas Publik</h2>
+          <p>Seluruh laporan perencanaan anggaran (RAB), realisasi triwulan, pertanggungjawaban kegiatan (LPJ), serta susunan kepengurusan Yayasan Nur Insan Wachid dapat dipantau secara terbuka oleh masyarakat dan donatur.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="switchTab('rab')">Lihat Laporan Keuangan (RAB/LPJ)</button>
+            <a href="https://drive.google.com/drive/folders/1oI0oVRJ7dDAwTzy_EGt-QrGOhKcQQ-LC" target="_blank" rel="noopener" class="btn btn-outline admin-only hidden">Buka Folder Google Drive Utama</a>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <span class="stat-label">Total Anggaran Tahunan</span>
+            <strong class="stat-value" id="statTotalRab">Rp 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Total Realisasi (LPJ)</span>
+            <strong class="stat-value" id="statTotalRealisasi">Rp 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Saldo / Sisa Anggaran</span>
+            <strong class="stat-value" id="statSisaAnggaran">Rp 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Agenda Aktif Tahun Ini</span>
+            <strong class="stat-value" id="statAgendaCount">0 Program</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3>Ikhtisar Penyerapan Anggaran Per Triwulan</h3>
+          </div>
+          <div id="triwulanSummaryList" class="summary-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <h3>Agenda Terdekat Yayasan</h3>
+          </div>
+          <div id="upcomingAgendaList" class="summary-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STRUKTUR ORGANISASI -->
+    <section id="tab-struktur" class="tab-section hidden">
+      <div class="section-header">
+        <div>
+          <h2>Struktur Organisasi Yayasan</h2>
+          <p>Susunan Pembina, Pengawas, dan Pengurus Harian Yayasan Nur Insan Wachid.</p>
+        </div>
+        <button class="btn btn-primary admin-only hidden" onclick="openStrukturModal()">+ Tambah / Ubah Pengurus</button>
+      </div>
+
+      <div id="strukturGrid" class="org-grid"></div>
+    </section>
+
+    <!-- TAB 3: AGENDA BULANAN -->
+    <section id="tab-agenda" class="tab-section hidden">
+      <div class="section-header">
+        <div>
+          <h2>Daftar Agenda & Rencana Kerja Bulanan</h2>
+          <p>Jadwal program sosial, pendidikan, keagamaan, dan operasional bulanan.</p>
+        </div>
+        <div class="header-actions">
+          <select id="filterBulanAgenda" class="form-control" onchange="renderAgenda()">
+            <option value="ALL">Semua Bulan</option>
+            <option value="Januari">Januari</option>
+            <option value="Februari">Februari</option>
+            <option value="Maret">Maret</option>
+            <option value="April">April</option>
+            <option value="Mei">Mei</option>
+            <option value="Juni">Juni</option>
+            <option value="Juli">Juli</option>
+            <option value="Agustus">Agustus</option>
+            <option value="September">September</option>
+            <option value="Oktober">Oktober</option>
+            <option value="November">November</option>
+            <option value="Desember">Desember</option>
+          </select>
+          <button class="btn btn-primary admin-only hidden" onclick="openAgendaModal()">+ Tambah Agenda</button>
+        </div>
+      </div>
+
+      <div class="table-responsive card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Bulan</th>
+              <th>Nama Program / Agenda</th>
+              <th>Penanggung Jawab</th>
+              <th>Target / Lokasi</th>
+              <th>Status</th>
+              <th class="admin-only hidden">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="agendaTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: RAB & LPJ TERSTANDARISASI ISO -->
+    <section id="tab-rab" class="tab-section hidden">
+      <div class="section-header">
+        <div>
+          <h2>Transparansi Keuangan: RAB & Lembar Pertanggungjawaban (LPJ)</h2>
+          <p>Pelaporan keuangan terbuka berbasis standar ISAK 35 & ISO 9001:2015 (Kode Akun, Periode Bulanan, Triwulan, & Tahunan).</p>
+        </div>
+        <div class="header-actions">
+          <select id="filterPeriodeRab" class="form-control" onchange="renderRab()">
+            <option value="ALL">Semua Periode (Tahunan)</option>
+            <option value="TW1">Triwulan I (Jan - Mar)</option>
+            <option value="TW2">Triwulan II (Apr - Jun)</option>
+            <option value="TW3">Triwulan III (Jul - Sep)</option>
+            <option value="TW4">Triwulan IV (Okt - Des)</option>
+          </select>
+          <button class="btn btn-outline admin-only hidden" onclick="exportRabCSV()">Unduh Rekap CSV (Admin)</button>
+          <button class="btn btn-primary admin-only hidden" onclick="openRabModal()">+ Input RAB / Realisasi LPJ</button>
+        </div>
+      </div>
+
+      <div class="table-responsive card">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Kode ISO</th>
+              <th>Periode / Bulan</th>
+              <th>Uraian Kegiatan & Pos Anggaran</th>
+              <th>Anggaran RAB</th>
+              <th>Realisasi LPJ</th>
+              <th>Selisih / Varian</th>
+              <th>Status Audit & Bukti</th>
+              <th class="admin-only hidden">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="rabTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: ARSIP DOKUMEN & AUTO GENERATE SURAT (V4 ENTERPRISE) -->
+    <section id="tab-arsip" class="tab-section hidden">
+      <div class="section-header">
+        <div>
+          <h2>Ruang Kesekretariatan: Generator Surat & Buku Agenda ISO</h2>
+          <p>Terintegrasi otomatis dengan Google Sheets (4 Tab) & Google Drive Yayasan. Nomor surat sah terkunci anti-duplikat.</p>
+        </div>
+        <div class="header-actions">
+          <a id="btnOpenSheetsLogbook" href="https://drive.google.com/drive/folders/1oI0oVRJ7dDAwTzy_EGt-QrGOhKcQQ-LC" target="_blank" rel="noopener" class="btn btn-outline">Buka Google Sheets Buku Agenda</a>
+        </div>
+      </div>
+
+      <div class="grid-2" style="grid-template-columns: 1.15fr 0.85fr;">
+        <!-- AUTO GENERATE SURAT & KIRIM EMAIL -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Auto-Generate Surat Resmi (Kop JPG & Margin A4/F4)</h3>
+            <span class="badge badge-iso">Auto-Number Anti-Duplikat</span>
+          </div>
+
+          <div class="quota-bar" id="quotaInfoBar">
+            <span>Pengirim Workspace: <strong>yeyendwi@untag-sby.ac.id</strong></span>
+            <span id="dailyQuotaBadge" class="badge badge-iso">Kapasitas Blasting: Hingga 1.500/hari</span>
+          </div>
+
+          <!-- BANNER JIKA ADA SURAT DIKEMBALIKAN KETUA UMUM UNTUK REVISI -->
+          <div id="revisionAlertBox" class="hidden" style="background:#fef2f2; border:1.5px solid #ef4444; border-radius:10px; padding:12px 14px; margin-bottom:14px;">
+            <strong style="color:#b91c1c; font-size:13.5px;">Perhatian: Ada Surat Dikembalikan Ketua Umum untuk Revisi!</strong>
+            <div id="revisionListContainer" style="margin-top:8px;"></div>
+          </div>
+
+          <form id="suratForm" onsubmit="handleRequestKetuaApproval(event)">
+            <input type="hidden" id="editingDraftId" value="">
+            <div class="form-row">
+              <div class="form-group">
+                <label>Jenis Surat</label>
+                <select id="suratJenis" class="form-control" onchange="generateNextSuratNumber()" required>
+                  <option value="SK">Surat Keputusan (SK)</option>
+                  <option value="UND">Surat Undangan Rapat / Kegiatan</option>
+                  <option value="PRM">Surat Permohonan Bantuan / Kerjasama</option>
+                  <option value="STG">Surat Tugas Pengurus</option>
+                  <option value="KET">Surat Keterangan Yayasan</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Ukuran Kertas & Margin PDF</label>
+                <select id="suratPaperSize" class="form-control" onchange="updateEditorPaperScale()">
+                  <option value="A4">Standar A4 (210 × 297 mm • Margin 2.5 cm)</option>
+                  <option value="F4">Folio / F4 (215 × 330 mm • Margin 2.5 cm)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Nomor Agenda Surat (Otomatis Urut & Terkunci Anti-Duplikat)</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" id="suratNomor" class="form-control" oninput="validateNomorUniqueness()" required>
+                <button type="button" class="btn btn-sm btn-outline" onclick="generateNextSuratNumber(true)" title="Ambil Nomor Berikutnya">Auto No.</button>
+              </div>
+              <small id="nomorStatusText" class="help-text" style="color:#065f46; font-weight:600;">Nomor surat tersedia dan siap digunakan.</small>
+            </div>
+
+            <div class="form-group">
+              <label>Nama Penerima / Instansi Tujuan</label>
+              <input type="text" id="suratPenerima" class="form-control" placeholder="Contoh: Bapak/Ibu Donatur & Instansi Mitra" required>
+            </div>
+
+            <div class="form-group">
+              <label>Daftar Email Tujuan (Bisa 100+ Email Sekaligus — Pisahkan Koma atau Baris Baru)</label>
+              <textarea id="suratEmail" class="form-control" rows="2" placeholder="email1@gmail.com, email2@yahoo.com (Tempel dari Excel/Sheets)" oninput="updateRecipientCounter()" required></textarea>
+              <small class="help-text" id="recipientCounterText">Jumlah penerima terdeteksi: <strong>0 alamat email</strong> (Terkirim via BCC aman UU PDP).</small>
+            </div>
+
+            <div class="form-group">
+              <label>Perihal Surat</label>
+              <input type="text" id="suratPerihal" class="form-control" placeholder="Contoh: Undangan Rapat Kerja & Laporan Transparansi ISAK 35" required>
+            </div>
+
+            <!-- KOLOM ISI SURAT PROPORSIONAL SESUAI LUAS KERTAS & MARGIN -->
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:4px;">
+                <label style="margin:0;">Isi Pokok Surat (Area Ketik Proporsional Sesuai Margin Kertas PDF)</label>
+                <span id="paperMarginBadge" class="badge badge-iso" style="font-size:11px;">Kertas A4 (21×29.7 cm) • Area Teks 16 cm</span>
+              </div>
+              <div id="paperEditorWrapper" class="paper-editor-frame">
+                <div class="paper-kop-mini">
+                  <img src="kop-surat.jpg" alt="Kop Surat Yayasan" style="width:100%; height:auto; display:block;">
+                </div>
+                <textarea id="suratIsi" class="form-control paper-textarea" rows="10" placeholder="Ketik isi surat di sini... Lebar kolom teks ini sudah disesuaikan persis dengan batas margin kiri-kanan kertas cetak PDF sehingga susunan paragraf Anda tidak akan meleset saat dicetak." required></textarea>
+                <div class="paper-footer-hint">Batas Margin Bawah Kertas (2.5 cm) — Blok Tanda Tangan & Stempel Ketua Umum otomatis ditempatkan di bawah teks ini.</div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Email Ketua Umum (Pengesahan TTD Jarak Jauh & Stempel Biru Otomatis)</label>
+              <input type="email" id="ketuaEmail" class="form-control" value="laskar.rocknroll@gmail.com" readonly>
+            </div>
+
+            <div class="form-actions" style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline" onclick="previewSurat()">Pratinjau Kertas Penuh</button>
+              <button type="submit" id="btnKirimKetua" class="btn btn-primary admin-only hidden">Kirim Permohonan TTD ke Ketua Umum</button>
+              <button type="button" id="btnBatalRevisi" class="btn btn-danger hidden" onclick="cancelEditRevision()">Batal Mode Revisi</button>
+            </div>
+          </form>
+
+          <!-- STATUS PENGESAHAN TTD KETUA UMUM (HANYA 4 SURAT SAH TERBARU) -->
+          <div class="mt-3" style="margin-top:20px; border-top:1px solid #e2e8f0; padding-top:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <h4 style="font-size:14px; margin:0;">Surat Keluar Terbaru yang Telah Disahkan Ketua Umum (Maks. 4)</h4>
+              <span class="badge badge-iso" style="font-size:11px;">Sah & Terkirim</span>
+            </div>
+            <div id="approvedSuratList" class="summary-list"></div>
+          </div>
+        </div>
+
+        <!-- UPLOAD & ARSIP SURAT MASUK / KELUAR (RINGKAS 5 TERBARU + LIVE SEARCH) -->
+        <div class="card">
+          <div class="card-header">
+            <h3>Arsip File Masuk & Keluar (Google Drive)</h3>
+            <span class="badge badge-warn">Maks. 1 GB (PDF, JPG, PNG)</span>
+          </div>
+
+          <div class="admin-only hidden upload-box">
+            <form id="uploadArsipForm" onsubmit="handleUploadArsip(event)">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Kategori Arsip (Tab Google Sheets)</label>
+                  <select id="arsipKategori" class="form-control" required>
+                    <option value="Surat Masuk">2_Surat_Masuk</option>
+                    <option value="Surat Keluar">1_Surat_Keluar_Sah</option>
+                    <option value="Bukti LPJ Keuangan">3_Arsip_LPJ_Legalitas (LPJ)</option>
+                    <option value="Legalitas & Akta">3_Arsip_LPJ_Legalitas (Akta)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Judul / Nomor Dokumen</label>
+                  <input type="text" id="arsipJudul" class="form-control" placeholder="Contoh: Undangan Rapat BAZNAS" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label>Pilih File (PDF, JPG, PNG — Maksimal 1 GB)</label>
+                <input type="file" id="arsipFile" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+              </div>
+
+              <div id="uploadProgressWrapper" class="progress-wrapper hidden">
+                <div class="progress-bar"><div id="uploadProgressBar" class="progress-fill"></div></div>
+                <span id="uploadProgressText">0%</span>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100">Upload & Catat ke Google Sheets</button>
+            </form>
+          </div>
+
+          <!-- KOTAK PENCARIAN INSTAN ARSIP (RIBUAN DOKUMEN) -->
+          <div class="form-group" style="margin-bottom:10px;">
+            <input type="text" id="searchArsipInput" class="form-control" placeholder="Cari nomor surat, perihal, atau kategori dari seluruh arsip..." oninput="renderArsip()">
+            <small id="arsipCountInfo" class="help-text">Menampilkan 5 arsip terbaru. Gunakan kolom cari di atas atau buka Google Sheets untuk melihat ribuan arsip terdahulu.</small>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Kategori</th>
+                  <th>Judul / Nomor</th>
+                  <th>File</th>
+                </tr>
+              </thead>
+              <tbody id="arsipTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL LOGIN ADMIN -->
+  <div id="loginModal" class="modal hidden">
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3>Otorisasi Admin Yayasan</h3>
+        <button class="close-btn" onclick="closeModal('loginModal')">&times;</button>
+      </div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Username / Email Admin</label>
+          <input type="email" id="loginEmail" class="form-control" placeholder="yeyendwi@untag-sby.ac.id" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password admin" required>
+        </div>
+        <p id="loginError" class="error-text hidden"></p>
+        <button type="submit" class="btn btn-primary w-100">Masuk sebagai Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH/EDIT STRUKTUR -->
+  <div id="strukturModal" class="modal hidden">
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3 id="strukturModalTitle">Kelola Pengurus Yayasan</h3>
+        <button class="close-btn" onclick="closeModal('strukturModal')">&times;</button>
+      </div>
+      <form onsubmit="saveStruktur(event)">
+        <input type="hidden" id="strukturId">
+        <div class="form-group">
+          <label>Jabatan</label>
+          <select id="strukturJabatan" class="form-control" required>
+            <option value="Ketua Pembina">Ketua Pembina</option>
+            <option value="Anggota Pembina">Anggota Pembina</option>
+            <option value="Ketua Pengawas">Ketua Pengawas</option>
+            <option value="Ketua Umum Yayasan">Ketua Umum Yayasan</option>
+            <option value="Sekretaris Umum">Sekretaris Umum</option>
+            <option value="Bendahara Umum">Bendahara Umum</option>
+            <option value="Koordinator Bidang Sosial & Pendidikan">Koordinator Bidang Sosial & Pendidikan</option>
+            <option value="Koordinator Bidang Keuangan & Audit ISO">Koordinator Bidang Keuangan & Audit ISO</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nama Lengkap & Gelar</label>
+          <input type="text" id="strukturNama" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Periode Masa Bakti</label>
+          <input type="text" id="strukturPeriode" class="form-control" value="2025 - 2030" required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Simpan Perubahan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH AGENDA -->
+  <div id="agendaModal" class="modal hidden">
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3>Tambah / Edit Agenda Bulanan</h3>
+        <button class="close-btn" onclick="closeModal('agendaModal')">&times;</button>
+      </div>
+      <form onsubmit="saveAgenda(event)">
+        <input type="hidden" id="agendaId">
+        <div class="form-group">
+          <label>Bulan Pelaksanaan</label>
+          <select id="agendaBulan" class="form-control" required>
+            <option value="Januari">Januari</option>
+            <option value="Februari">Februari</option>
+            <option value="Maret">Maret</option>
+            <option value="April">April</option>
+            <option value="Mei">Mei</option>
+            <option value="Juni">Juni</option>
+            <option value="Juli">Juli</option>
+            <option value="Agustus">Agustus</option>
+            <option value="September">September</option>
+            <option value="Oktober">Oktober</option>
+            <option value="November">November</option>
+            <option value="Desember">Desember</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nama Program / Rencana Kerja</label>
+          <input type="text" id="agendaNama" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Penanggung Jawab (PIC)</label>
+          <input type="text" id="agendaPic" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Target / Lokasi</label>
+          <input type="text" id="agendaLokasi" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Status Pelaksanaan</label>
+          <select id="agendaStatus" class="form-control">
+            <option value="Direncanakan">Direncanakan</option>
+            <option value="Berjalan">Sedang Berjalan</option>
+            <option value="Selesai (LPJ Terbit)">Selesai (LPJ Terbit)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Simpan Agenda</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL INPUT RAB & LPJ -->
+  <div id="rabModal" class="modal hidden">
+    <div class="modal-content modal-sm">
+      <div class="modal-header">
+        <h3>Input RAB & Realisasi LPJ (Standar ISO)</h3>
+        <button class="close-btn" onclick="closeModal('rabModal')">&times;</button>
+      </div>
+      <form onsubmit="saveRab(event)">
+        <input type="hidden" id="rabId">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Kode Akun ISO</label>
+            <input type="text" id="rabKode" class="form-control" placeholder="ISO-FIN-01" required>
+          </div>
+          <div class="form-group">
+            <label>Triwulan</label>
+            <select id="rabTriwulan" class="form-control" required>
+              <option value="TW1">Triwulan I (Jan-Mar)</option>
+              <option value="TW2">Triwulan II (Apr-Jun)</option>
+              <option value="TW3">Triwulan III (Jul-Sep)</option>
+              <option value="TW4">Triwulan IV (Okt-Des)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Bulan</label>
+          <input type="text" id="rabBulan" class="form-control" placeholder="Contoh: November 2026" required>
+        </div>
+        <div class="form-group">
+          <label>Uraian Pos Anggaran / Kegiatan</label>
+          <input type="text" id="rabUraian" class="form-control" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Anggaran RAB (Rp)</label>
+            <input type="number" id="rabAnggaran" class="form-control" min="0" required>
+          </div>
+          <div class="form-group">
+            <label>Realisasi LPJ (Rp)</label>
+            <input type="number" id="rabRealisasi" class="form-control" min="0" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Status Audit & LPJ</label>
+          <select id="rabStatus" class="form-control">
+            <option value="Perencanaan RAB">Perencanaan RAB</option>
+            <option value="Terverifikasi ISO (LPJ Lengkap)">Terverifikasi ISO (LPJ Lengkap)</option>
+            <option value="Dalam Audit Internal">Dalam Audit Internal</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Simpan Data Keuangan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PRATINJAU SURAT RESMI -->
+  <div id="suratPreviewModal" class="modal hidden">
+    <div class="modal-content modal-lg">
+      <div class="modal-header">
+        <h3>Pratinjau Dokumen Surat Resmi Yayasan</h3>
+        <button class="close-btn" onclick="closeModal('suratPreviewModal')">&times;</button>
+      </div>
+      <div id="suratPrintArea" class="surat-paper"></div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="window.print()">Cetak / Simpan PDF</button>
+        <button class="btn btn-primary" onclick="closeModal('suratPreviewModal')">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+
+  <footer class="footer">
+    <p>&copy; 2026 <strong>Yayasan Nur Insan Wachid</strong>. Dikelola dengan Standar Akuntansi Nirlaba ISAK 35, ISO 9001:2015, & UU PDP.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
