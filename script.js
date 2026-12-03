@@ -5,9 +5,9 @@
 // ============================================================================
 const CONFIG = {
   // Ganti URL ini dengan URL Web App Google Apps Script setelah deploy Code.gs V4
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwPLMC_gMsWdRK56pkg80Hrr7HKFYW9LoSKpfvosVmJpDNRmLroTGXz8WgBLWtyK7XFaA/exec",
-  DRIVE_FOLDER_ID: "1oI0oVRJ7dDAwTzy_EGt-QrGOhKcQQ-LC",
-  DRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1oI0oVRJ7dDAwTzy_EGt-QrGOhKcQQ-LC",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxx0O7wkf2PhF0he39lBFkFG8SCsBDj1mECsShMZF4Nf4C3rcnUbS7bYLfF46IDh1E0/exec",
+  DRIVE_FOLDER_ID: "1-TnZCTuqRDEjYM4bYqZ4qzIaBhG6DY1u",
+  DRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1-TnZCTuqRDEjYM4bYqZ4qzIaBhG6DY1u?usp=drive_link",
   ADMIN_EMAIL: "yeyendwi@untag-sby.ac.id",
   ADMIN_PASS_HASH: "6148d88c0bfb6c84d9afce9c69e91644476c74327450a14e37c6374c31a676e0",
   KETUA_EMAIL: "laskar.rocknroll@gmail.com",
