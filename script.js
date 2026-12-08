@@ -9,7 +9,7 @@ const CONFIG = {
   DRIVE_FOLDER_URL: "https://drive.google.com/drive/folders/1-TnZCTuqRDEjYM4bYqZ4qzIaBhG6DY1u?usp=drive_link",
   ADMIN_EMAIL: "yeyendwi@untag-sby.ac.id",
   ADMIN_PASS_HASH: "6148d88c0bfb6c84d9afce9c69e91644476c74327450a14e37c6374c31a676e0",
-  KETUA_EMAIL: "laskar.rocknroll@gmail.com",
+  KETUA_EMAIL: "rismasafitri@untag-sby.ac.id",
   MAX_FILE_SIZE_BYTES: 1024 * 1024 * 1024, // 1 GB
   ALLOWED_TYPES: ["application/pdf", "image/jpeg", "image/jpg", "image/png"]
 };
