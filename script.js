@@ -1,7 +1,8 @@
 // ============================================================================
-// PORTAL YAYASAN MASJID NUR INSAN WACHID (V4.2 — ENTERPRISE GOVERNANCE)
+// PORTAL YAYASAN MASJID NUR INSAN WACHID (V4.3 — ENTERPRISE GOVERNANCE)
 // Fitur: Kop Surat JPG Auto-Fit PDF, Margin Proporsional A4/F4, Auto-Number
-// Anti-Duplikat, Revisi 2 Arah Ketua-Sekretaris, & Google Sheets 4 Tab
+// Anti-Duplikat, Revisi 2 Arah Ketua-Sekretaris, Direct Drive File Link,
+// & Google Sheets 4 Tab
 // ============================================================================
 const CONFIG = {
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxx0O7wkf2PhF0he39lBFkFG8SCsBDj1mECsShMZF4Nf4C3rcnUbS7bYLfF46IDh1E0/exec",
@@ -95,7 +96,6 @@ async function loadFromCloudDatabase() {
         if (Array.isArray(db.suratRecords)) appData.suratRecords = db.suratRecords;
       }
 
-      // 1. Sinkronkan draf aktif & status revisi langsung dari folder Google Drive
       if (Array.isArray(data.activeDrafts)) {
         data.activeDrafts.forEach(cloudDraft => {
           const idx = (appData.suratRecords || []).findIndex(r => r.id === cloudDraft.id);
@@ -107,7 +107,6 @@ async function loadFromCloudDatabase() {
         });
       }
 
-      // 2. Sinkronkan langsung daftar surat sah dari Tab 1_Surat_Keluar_Sah Google Sheets
       const sheetApproved = Array.isArray(data.approvedSurat)
         ? data.approvedSurat
         : (data.database && Array.isArray(data.database.approvedSurat) ? data.database.approvedSurat : []);
@@ -672,7 +671,7 @@ async function handleRequestKetuaApproval(e) {
     showAlert(`Permohonan TTD surat ${draft.nomor} (${recipients.length} penerima) berhasil dikirim ke Ketua Umum (${CONFIG.KETUA_EMAIL}).`);
     generateNextSuratNumber(false);
   } catch (err) {
-    showAlert("Draf tersimpan. Pastikan Code.gs V4.2 sudah di-deploy untuk mengirim email ke Ketua Umum.");
+    showAlert("Draf tersimpan. Pastikan Code.gs V4.3 sudah di-deploy untuk mengirim email ke Ketua Umum.");
   }
 }
 
@@ -772,7 +771,7 @@ function cancelEditRevision(resetNumber = true) {
 }
 
 // ============================================================================
-// ARSIP FILE RINGKAS (5 TERBARU + LIVE SEARCH RIBUAN DATA)
+// ARSIP FILE RINGKAS (5 TERBARU + LIVE SEARCH RIBUAN DATA) — DIRECT FILE LINK
 // ============================================================================
 function renderArsip() {
   if (!isAdmin) return;
@@ -802,6 +801,15 @@ function renderArsip() {
     </tr>`).join("");
 }
 
+function extractDriveFileIdFromResponse(data) {
+  if (!data) return "";
+  if (data.id) return data.id;
+  if (data.fileId) return data.fileId;
+  const rawUrl = String(data.fileUrl || data.driveUrl || data.webViewLink || "");
+  const m = rawUrl.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+  return m ? m[1] : "";
+}
+
 async function handleUploadArsip(e) {
   e.preventDefault();
   if (!isAdmin) return;
@@ -815,6 +823,7 @@ async function handleUploadArsip(e) {
   const judul = document.getElementById("arsipJudul").value.trim();
   const sizeMB = (file.size / (1024 * 1024)).toFixed(2) + " MB";
   const ext = file.name.split(".").pop().toUpperCase();
+  const targetFileName = `${kategori}_${judul}_${file.name}`;
 
   const progWrap = document.getElementById("uploadProgressWrapper");
   const progBar = document.getElementById("uploadProgressBar");
@@ -836,7 +845,7 @@ async function handleUploadArsip(e) {
         folderId: CONFIG.DRIVE_FOLDER_ID,
         kategori: kategori,
         judul: judul,
-        fileName: `${kategori}_${judul}_${file.name}`,
+        fileName: targetFileName,
         mimeType: file.type,
         fileSize: file.size
       })
@@ -847,8 +856,9 @@ async function handleUploadArsip(e) {
         progBar.style.width = pct + "%";
         progText.textContent = pct + "%";
       });
-      if (fileMeta && fileMeta.id) {
-        uploadedFileUrl = `https://drive.google.com/file/d/${fileMeta.id}/view`;
+      const detectedId = extractDriveFileIdFromResponse(initData) || extractDriveFileIdFromResponse(fileMeta);
+      if (detectedId) {
+        uploadedFileUrl = `https://drive.google.com/file/d/${detectedId}/view?usp=drivesdk`;
       }
     }
   } catch (err) {}
@@ -858,18 +868,15 @@ async function handleUploadArsip(e) {
     tanggal: new Date().toISOString().slice(0, 10),
     kategori,
     judul,
+    fileName: targetFileName,
     format: ext,
     ukuran: sizeMB,
     driveUrl: uploadedFileUrl
   };
 
-  appData.arsip.unshift(newDoc);
-  persistData(true);
-
   try {
-    await fetch(CONFIG.APPS_SCRIPT_URL, {
+    const logRes = await fetch(CONFIG.APPS_SCRIPT_URL, {
       method: "POST",
-      mode: "no-cors",
       body: JSON.stringify({
         action: "logArsipToSheet",
         adminEmail: CONFIG.ADMIN_EMAIL,
@@ -877,12 +884,19 @@ async function handleUploadArsip(e) {
         doc: newDoc
       })
     });
+    const logData = await logRes.json();
+    if (logData && logData.fileUrl) {
+      newDoc.driveUrl = logData.fileUrl;
+    }
   } catch (e) {}
+
+  appData.arsip.unshift(newDoc);
+  persistData(true);
 
   document.getElementById("arsipFile").value = "";
   document.getElementById("arsipJudul").value = "";
   progWrap.classList.add("hidden");
-  showAlert(`File "${judul}" (${sizeMB}) berhasil diunggah ke Drive & dicatat ke Google Sheets.`);
+  showAlert(`File "${judul}" (${sizeMB}) berhasil diunggah ke Drive & dicatat dengan link langsung ke Google Sheets.`);
 }
 
 async function uploadChunksToDrive(uploadUrl, file, onProgress) {
